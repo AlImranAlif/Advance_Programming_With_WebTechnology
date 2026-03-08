@@ -1,15 +1,42 @@
 import { Injectable } from '@nestjs/common';
-import {
-  CreateManagerDTO,
-  CreateSellerDTO,
-  UpdateCustomerDTO,
-  CreateCustomerDTO,
-  UpdateManagerDTO,
-  UpdateSellerDTO
-} from './manager.dto';
-
+import { CreateManagerDTO,CreateSellerDTO,UpdateCustomerDTO,CreateCustomerDTO,UpdateManagerDTO,UpdateSellerDTO} from './manager.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { ManagerEntity } from './manager.entity';
+import { Repository, IsNull } from 'typeorm';
+import { CreateUserDTO, UpdatePhoneDTO } from './user.dto';
 @Injectable()
 export class ManagerService {
+
+
+ constructor(
+    @InjectRepository(ManagerEntity)
+    private repo: Repository<ManagerEntity>
+  ){}
+
+  // Create user
+  createUser(data: CreateUserDTO){
+    const user = this.repo.create(data);
+    return this.repo.save(user);
+  }
+
+  // Modify phone
+  async updatePhone(id:string,data:UpdatePhoneDTO){
+    await this.repo.update(id,{phone:data.phone});
+    return this.repo.findOneBy({id});
+  }
+
+  // Users with null fullName
+  getUsersWithNullFullName(){
+    return this.repo.find({
+      where:{ fullName: IsNull() }
+    });
+  }
+
+  // Delete user
+  deleteUser(id:string){
+    return this.repo.delete(id);
+  }
+    // manager start from here
   getHello(): object {
     return { message: 'Hello manager !' };
   }

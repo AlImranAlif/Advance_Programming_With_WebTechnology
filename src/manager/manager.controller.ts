@@ -1,6 +1,6 @@
 import { Controller,Get,Post,Body,Param,Delete,Put,UsePipes,ValidationPipe } from '@nestjs/common';
 import { ManagerService } from './manager.service';
-
+import { CreateUserDTO, UpdatePhoneDTO } from './user.dto';
 import {
   CreateManagerDTO,
   CreateCustomerDTO,
@@ -101,5 +101,28 @@ deleteSeller(@Body('name') name: string): object {
     return this.managerService.updateCustomer(name, myobj);
   }
 
+//user from here
+@Post('user')
+@UsePipes(new ValidationPipe())
+createUser(@Body() data: CreateUserDTO){
+  return this.managerService.createUser(data);
+}
 
+@Put('phone/:id')
+updatePhone(
+  @Param('id') id:string,
+  @Body() data: UpdatePhoneDTO
+){
+  return this.managerService.updatePhone(id,data);
+}
+
+@Get('null-users')
+getNullUsers(){
+  return this.managerService.getUsersWithNullFullName();
+}
+
+@Delete('user/:id')
+deleteUser(@Param('id') id:string){
+  return this.managerService.deleteUser(id);
+}
 }
