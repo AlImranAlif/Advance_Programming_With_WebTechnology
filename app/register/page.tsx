@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { registerSchema } from "./schema";
 
 export default function RegisterPage() {
+  const router = useRouter();
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -15,7 +18,8 @@ export default function RegisterPage() {
   });
 
   const [errors, setErrors] = useState<any>({});
-  const [submittedData, setSubmittedData] = useState<any>(null);
+  const [success, setSuccess] = useState("");
+  //const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (e: any) => {
     e.preventDefault();
@@ -27,12 +31,16 @@ export default function RegisterPage() {
 
     if (!result.success) {
       setErrors(result.error.flatten().fieldErrors);
-      setSubmittedData(null);
+      setSuccess("");
       return;
     }
-
     setErrors({});
-    setSubmittedData(form);
+    setSuccess("Registration Successful!");
+
+    // ✅ redirect after 2 seconds
+    setTimeout(() => {
+      router.push("/");
+    }, 2000);
   };
 
   return (
@@ -48,7 +56,7 @@ export default function RegisterPage() {
             placeholder="Name"
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
-          <p>{errors.name}</p>
+          <p style={{ color: "red" }}>{errors.name}</p>
         </div>
 
         <div>
@@ -56,7 +64,7 @@ export default function RegisterPage() {
             placeholder="Email"
             onChange={(e) => setForm({ ...form, email: e.target.value })}
           />
-          <p>{errors.email}</p>
+          <p style={{ color: "red" }}>{errors.email}</p>
         </div>
 
         <div>
@@ -65,7 +73,7 @@ export default function RegisterPage() {
             placeholder="Password"
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
-          <p>{errors.password}</p>
+          <p style={{ color: "red" }}>{errors.password}</p>
         </div>
 
         <div>
@@ -76,7 +84,7 @@ export default function RegisterPage() {
               setForm({ ...form, confirmPassword: e.target.value })
             }
           />
-          <p>{errors.confirmPassword}</p>
+          <p style={{ color: "red" }}>{errors.confirmPassword}</p>
         </div>
 
         <div>
@@ -84,7 +92,7 @@ export default function RegisterPage() {
             placeholder="Age"
             onChange={(e) => setForm({ ...form, age: e.target.value })}
           />
-          <p>{errors.age}</p>
+          <p style={{ color: "red" }}>{errors.age}</p>
         </div>
 
         <div>
@@ -92,23 +100,17 @@ export default function RegisterPage() {
             placeholder="Phone"
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
           />
-          <p>{errors.phone}</p>
+          <p style={{ color: "red" }}>{errors.phone}</p>
         </div>
 
         <button type="submit">Submit</button>
       </form>
 
-      {/* SHOW ONLY AFTER VALIDATION SUCCESS */}
-      {submittedData && (
-        <div>
-          <h3>Submitted Information</h3>
-
-          <p>Name: {submittedData.name}</p>
-          <p>Email: {submittedData.email}</p>
-          <p>Password: {submittedData.password}</p>
-          <p>Age: {submittedData.age}</p>
-          <p>Phone: {submittedData.phone}</p>
-        </div>
+      {/*  SUCCESS MESSAGE */}
+      {success && (
+        <p style={{ color: "green", marginTop: "10px" }}>
+          {success}
+        </p>
       )}
     </div>
   );
